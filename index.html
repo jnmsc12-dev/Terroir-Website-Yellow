@@ -34,7 +34,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .brand{font-family:var(--display);font-weight:700;font-size:1.65rem;color:var(--blue);text-decoration:none;letter-spacing:.04em}
 nav{display:flex;gap:clamp(.9rem,3vw,2rem)}
 nav a{font-weight:600;text-decoration:none;padding:.5rem 0}
-nav a:hover{text-decoration:underline}
+nav a:hover,nav a[aria-current]{text-decoration:underline}
 
 .hero{background:var(--grain),radial-gradient(120% 90% at 78% 30%,#ffe170,#fbcd1f 55%,#f4bf10);overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:2rem;min-height:calc(100svh - 4.25rem);padding-block:2rem 3.5rem}
@@ -155,7 +155,7 @@ footer p + p{margin-top:.8rem}
   <div class="wrap">
     <a class="brand" href="#top">TERROIR</a>
     <nav aria-label="Sections">
-      <a href="#menu">Food</a>
+      <a href="#menu">Menu</a>
       <a href="#coffee">Coffee</a>
       <a href="#beer">Beer</a>
       <a href="#visit">Visit</a>
@@ -164,6 +164,7 @@ footer p + p{margin-top:.8rem}
 </header>
 
 <main id="top">
+  <div data-home>
   <section class="hero" id="hero">
     <div class="wrap">
       <div>
@@ -172,6 +173,7 @@ footer p + p{margin-top:.8rem}
         <div class="actions enter" style="--d:.8s">
           <a class="btn btn-main" href="https://www.google.com/maps/search/?api=1&amp;query=Terroir+Cafe+%26+Bar+98A+Jalan+Midah+1+Taman+Midah+Kuala+Lumpur" target="_blank" rel="noopener">Get directions</a>
           <a class="btn btn-alt" href="https://terroir.wasap.my/" target="_blank" rel="noopener">Book on WhatsApp</a>
+          <a class="btn btn-alt" href="#menu">See the menu</a>
         </div>
         <p class="status enter" style="--d:.95s" id="status">Open Tuesday to Sunday, 4 pm to midnight.</p>
       </div>
@@ -199,6 +201,9 @@ footer p + p{margin-top:.8rem}
     </div>
   </section>
 
+  </div>
+
+  <div id="menu-page">
   <section class="menu" id="menu" aria-labelledby="menu-h">
     <div class="wrap">
       <h2 id="menu-h">From the kitchen</h2>
@@ -250,6 +255,9 @@ footer p + p{margin-top:.8rem}
     </div>
   </section>
 
+  </div>
+
+  <div data-home>
   <section class="visit" id="visit" aria-labelledby="visit-h">
     <div class="wrap">
       <div>
@@ -289,6 +297,7 @@ footer p + p{margin-top:.8rem}
       </div>
     </div>
   </section>
+  </div>
 </main>
 
 <footer>
@@ -340,6 +349,31 @@ footer p + p{margin-top:.8rem}
     aim((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
   });
   hero.addEventListener('pointerleave', function(){ aim(0, 0); });
+})();
+</script>
+<script>
+(function(){
+  var menuPage = document.getElementById('menu-page');
+  var homeParts = [].slice.call(document.querySelectorAll('[data-home]'));
+  var menuLink = document.querySelector('nav a[href="#menu"]');
+  var homeTitle = document.title, shown = '';
+  function route(){
+    var id = location.hash.slice(1), target = id && document.getElementById(id);
+    var page = target && menuPage.contains(target) ? 'menu' : 'home';
+    var changed = page !== shown;
+    shown = page;
+    menuPage.hidden = page !== 'menu';
+    homeParts.forEach(function(part){ part.hidden = page === 'menu'; });
+    if (page === 'menu') menuLink.setAttribute('aria-current', 'page');
+    else menuLink.removeAttribute('aria-current');
+    document.title = page === 'menu' ? 'Menu | Terroir Cafe & Bar' : homeTitle;
+    if (changed) {
+      if (!target || id === 'menu' || id === 'top') window.scrollTo({top: 0, behavior: 'instant'});
+      else target.scrollIntoView({behavior: 'instant'});
+    }
+  }
+  window.addEventListener('hashchange', route);
+  route();
 })();
 </script>
 </body>
